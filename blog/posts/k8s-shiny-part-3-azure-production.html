@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Deploy R Shiny to production on Azure Kubernetes Service. Covers AKS node pools, ACR image delivery, Key Vault secrets, OIDC authentication, monitoring with Log Analytics, and zero-downtime deployments.">
+    <meta name="author" content="Sumedh R. Sankhe">
+    <meta name="keywords" content="Kubernetes, AKS, Azure, R, Shiny, ShinyProxy, Docker, ACR, Key Vault, OIDC, DevOps">
+    <title>Going to Production: Azure Kubernetes Service for R Shiny | Sumedh R. Sankhe</title>
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+
+    <!-- Canonical URL -->
+    <link rel="canonical" content="https://sumedhsankhe.github.io/blog/posts/k8s-shiny-part-3-azure-production.html">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://sumedhsankhe.github.io/blog/posts/k8s-shiny-part-3-azure-production.html">
+    <meta property="og:title" content="Going to Production: Azure Kubernetes Service for R Shiny">
+    <meta property="og:description" content="AKS node pools, ACR image delivery, Key Vault secrets, OIDC auth, Log Analytics monitoring, and zero-downtime deploys for a production Shiny cluster.">
+    <meta property="og:image" content="https://sumedhsankhe.github.io/profile.png">
+    <meta property="article:published_time" content="2026-06-07">
+    <meta property="article:author" content="Sumedh R. Sankhe">
+    <meta property="article:tag" content="Kubernetes">
+    <meta property="article:tag" content="Azure">
+    <meta property="article:tag" content="AKS">
+    <meta property="article:tag" content="R Shiny">
+    <meta property="article:tag" content="DevOps">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Going to Production: Azure Kubernetes Service for R Shiny">
+    <meta name="twitter:description" content="AKS node pools, ACR image delivery, Key Vault secrets, OIDC auth, and zero-downtime deploys.">
+
+    <!-- Additional SEO -->
+    <meta name="robots" content="index, follow">
+
+    <!-- Google tag (gtag.js) - Consent-based loading -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      if (localStorage.getItem('cookieConsent') === 'accepted') {
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = 'https://www.googletagmanager.com/gtag/js?id=G-ZB17TTEQRQ';
+        document.head.appendChild(script);
+        gtag('js', new Date());
+        gtag('config', 'G-ZB17TTEQRQ', {
+          'anonymize_ip': true,
+          'allow_google_signals': false,
+          'allow_ad_personalization_signals': false,
+          'cookie_flags': 'SameSite=None;Secure'
+        });
+      }
+    </script>
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="../../styles.css">
+
+    <!-- Inline theme script to prevent FOUC -->
+    <script>
+        (function() {
+            try {
+                const validThemes = ['light', 'dark'];
+                const savedTheme = localStorage.getItem('theme');
+                const systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const theme = validThemes.includes(savedTheme) ? savedTheme : (systemPrefersDark ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-theme', theme);
+                const savedColorblindMode = localStorage.getItem('colorblindMode');
+                if (savedColorblindMode === 'true') {
+                    document.documentElement.setAttribute('data-colorblind', 'true');
+                }
+            } catch (e) {
+                const systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.setAttribute('data-theme', systemPrefersDark ? 'dark' : 'light');
+            }
+        })();
+    </script>
+
+</head>
+<body>
+    <a href="#main-content" class="skip-to-main">Skip to main content</a>
+
+    <nav>
+        <div class="nav-container">
+            <div class="nav-left">
+                <div class="logo">Sumedh R. Sankhe</div>
+                <div class="toggle-buttons">
+                    <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+                        <span id="themeIcon">◐</span>
+                    </button>
+                    <button type="button" class="colorblind-toggle" id="colorblindToggle" aria-label="Toggle colorblind-friendly mode" title="Colorblind-friendly colors">
+                        <span id="colorblindIcon">👁</span>
+                    </button>
+                </div>
+            </div>
+            <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
+                <span id="menuIcon">☰</span>
+            </button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="../../index.html">Home</a></li>
+                <li><a href="../../about.html">About</a></li>
+                <li><a href="../../projects.html">Projects</a></li>
+                <li><a href="../../skills.html">Skills</a></li>
+                <li><a href="../../blog.html" class="active" aria-current="page">Blog</a></li>
+                <li><a href="../../contact.html">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main id="main-content">
+        <article class="blog-post">
+            <header class="blog-post-header">
+                <div class="blog-post-meta">
+                    <time datetime="2026-06-07">June 7, 2026</time>
+                    <span class="blog-post-separator">•</span>
+                    <span class="blog-post-read-time">14 min read</span>
+                </div>
+                <h1>Going to Production: Azure Kubernetes Service for R Shiny</h1>
+                <p class="blog-post-subtitle">Part 3 of 3: AKS node pools, container registry, Key Vault secrets, OIDC authentication, Log Analytics monitoring, and zero-downtime deployments.</p>
+                <div class="blog-post-tags">
+                    <span class="blog-tag">Kubernetes</span>
+                    <span class="blog-tag">Azure</span>
+                    <span class="blog-tag">AKS</span>
+                    <span class="blog-tag">R Shiny</span>
+                    <span class="blog-tag">DevOps</span>
+                </div>
+            </header>
+
+            <div class="blog-post-content">
+                <p class="blog-intro">By the time you reach production, the architecture is already understood. The local rig validated the components. What changes moving to Azure is the infrastructure layer beneath the application stack.</p>
+
+                <div class="series-nav">
+                    <strong>Series:</strong>
+                    <a href="./k8s-shiny-part-1-why-kubernetes.html">Part 1: Why Kubernetes?</a>
+                    <span>·</span>
+                    <a href="./k8s-shiny-part-2-local-rig.html">Part 2: The Local Test Rig</a>
+                    <span>·</span>
+                    <span>Part 3: Azure Production Cluster (you are here)</span>
+                </div>
+
+                <h2 id="local-to-cloud">From Local to Cloud</h2>
+
+                <p>Most of the Kubernetes manifests (the ShinyProxy CR, the Redis StatefulSet, the ingress rules) are identical between local and production. What differs is the set of Azure resources surrounding the cluster.</p>
+
+                <div class="diagram-container">
+                    <div class="mermaid">
+flowchart LR
+    Rig["Local Rig\nColima + k3s"] -->|"same manifests\nsame images\ndifferent infra"| AKS["Azure Kubernetes\nService"]
+
+    subgraph Local["Local Only"]
+        L1["NodePort ingress"]
+        L2["Self-signed TLS certs"]
+        L3["Local container runtime"]
+    end
+
+    subgraph Azure["Azure Production"]
+        A1["Azure Load Balancer"]
+        A2["Let's Encrypt TLS via cert-manager"]
+        A3["Azure Container Registry"]
+        A4["Azure Key Vault"]
+        A5["Log Analytics Workspace"]
+    end
+
+    style Azure fill:#e8f0ff,stroke:#0078d4,color:#1a1a1a
+                    </div>
+                </div>
+
+                <h2 id="aks">Azure Kubernetes Service (AKS)</h2>
+
+                <p>AKS is Azure's managed Kubernetes offering. "Managed" means Microsoft operates the Kubernetes control plane (the API server, etcd, the scheduler) and is responsible for its availability. You are responsible for the node pools (the virtual machines that run your workloads) and everything running inside the cluster.</p>
+
+                <h3>Node Pool Separation</h3>
+
+                <p>A production AKS cluster for this use case has two node pools with distinct roles:</p>
+
+                <div class="diagram-container">
+                    <div class="mermaid">
+graph TD
+    AKS["AKS Cluster"] --> SYS["System Node Pool\nSmaller VMs\n- ingress-nginx\n- cert-manager\n- Redis Sentinel\n- ShinyProxy Operator\n- ShinyProxy instances"]
+    AKS --> USR["User Node Pool\nLarger VMs\n- Shiny app containers\n  one per active user"]
+
+    SYS --> SN1["System Node 1"]
+    SYS --> SN2["System Node 2"]
+    USR --> UN1["User Node 1"]
+    USR --> UN2["User Node 2"]
+    USR --> UN3["User Node N\nautoscale"]
+
+    style SYS fill:#326ce5,color:#fff
+    style USR fill:#f4811f,color:#fff
+                    </div>
+                </div>
+
+                <p>Separating node pools means infrastructure is never evicted to make room for a surge in user sessions, and the user pool can be autoscaled independently of the system pool.</p>
+
+                <h3>Virtual Machine Sizing and maxPods</h3>
+
+                <p>VM sizing is driven by two constraints: the number of pods a node can schedule (<code>maxPods</code>, set at pool creation time and <strong>not changeable without replacing the pool</strong>) and the memory each pod consumes.</p>
+
+                <p>Each Shiny user session typically uses 500MB–2GB of RAM depending on data size and application complexity. The goal is to choose a VM size where both the memory ceiling and the <code>maxPods</code> ceiling are reached at roughly the same workload. Measure this empirically on the local rig before committing, since changing <code>maxPods</code> in production requires a blue/green pool rotation.</p>
+
+                <h2 id="acr">Azure Container Registry (ACR)</h2>
+
+                <p>ACR is Azure's managed Docker registry. Every Shiny app image lives here before it reaches the cluster.</p>
+
+                <div class="diagram-container">
+                    <div class="mermaid">
+flowchart LR
+    Dev["Developer\nmerges code"] --> CI["CI Pipeline\nGitHub Actions"]
+    CI --> Build["Build Docker image"]
+    Build --> Push["Push to ACR\nyourregistry.azurecr.io/nas:prod"]
+    Push --> AKS["AKS pulls image\non next user session start"]
+
+    style CI fill:#2088ff,color:#fff
+    style Push fill:#0078d4,color:#fff
+    style AKS fill:#326ce5,color:#fff
+                    </div>
+                </div>
+
+                <p>A key detail: <strong>the image tag is static</strong> (e.g., <code>prod</code>), but the image digest behind that tag changes with every CI push. ShinyProxy is configured with <code>imagePullPolicy: Always</code>, which means it checks for a new image every time it starts a Shiny container. This gives you deploys without a maintenance window:</p>
+
+                <ul>
+                    <li>Existing user sessions keep running on the old image</li>
+                    <li>New sessions start on the new image</li>
+                    <li>No orchestrated deployment step needed</li>
+                    <li>No user-visible interruption</li>
+                </ul>
+
+                <p>The one caveat: existing users don't get the new version until their current session ends and they start a new one. For a bug fix that matters, you may want to let users know to reload.</p>
+
+                <p>A second caveat worth knowing at scale: <code>imagePullPolicy: Always</code> means every new session start hits ACR to check the manifest, even if the image hasn't changed. At low session volumes this is negligible. At high churn, with many users starting sessions in a short window, the ACR round-trips add latency to session startup and show up in your ACR egress costs. At that point you'd want to look at image pre-pulling or a more explicit tag strategy.</p>
+
+                <p>AKS nodes authenticate to ACR via a role assignment at the Azure RBAC level: the AKS cluster's managed identity gets the <code>AcrPull</code> role on the ACR resource. No credentials to rotate, no secrets to store.</p>
+
+                <h2 id="key-vault">Azure Key Vault (Secrets Management)</h2>
+
+                <p>Shiny applications need secrets: database passwords, API keys, OIDC client credentials, storage account keys. These must never be committed to source control or baked into Docker images.</p>
+
+                <div class="diagram-container">
+                    <div class="mermaid">
+flowchart TD
+    Admin["Administrator\nstores secret in Key Vault"] --> KV["Azure Key Vault"]
+    KV --> CSI["Secrets Store CSI Driver\nKubernetes add-on"]
+    CSI --> Pod["Shiny Pod\nreceives secret as\nenvironment variable"]
+
+    AKS_ID["AKS Pod Identity\nManaged Identity"] -->|"authorized to read"| KV
+
+    style KV fill:#f4a71d,color:#fff
+    style AKS_ID fill:#0078d4,color:#fff
+                    </div>
+                </div>
+
+                <p>Key properties of this setup: secrets never appear in Kubernetes manifests or environment files; they are fetched at pod start time. Rotation is straightforward: update the value in Key Vault, and the next pod start picks up the new value. Access is auditable: Key Vault logs every read.</p>
+
+                <h2 id="oidc">Authentication: OIDC Integration</h2>
+
+                <p>ShinyProxy integrates with an OpenID Connect (OIDC) identity provider for user authentication. This is what lets you restrict access to specific user groups, maintain session identity, and audit who ran what.</p>
+
+                <div class="diagram-container">
+                    <div class="mermaid">
+sequenceDiagram
+    participant U as User
+    participant I as ingress-nginx
+    participant SP as ShinyProxy
+    participant IDP as Identity Provider
+    participant P as Shiny Pod
+
+    U->>I: GET https://app.yourdomain.com
+    I->>SP: Forward request
+    SP->>SP: No session — redirect to login
+    SP->>U: Redirect to Identity Provider
+    U->>IDP: Enter credentials
+    IDP->>IDP: Validate credentials
+    IDP->>SP: Authorization code callback
+    SP->>IDP: Exchange code for ID token
+    IDP->>SP: ID token with user info and groups
+    SP->>SP: Validate token, check authorization
+    SP->>P: Start Shiny container for authorized user
+    SP->>U: Session cookie + proxy to Shiny
+                    </div>
+                </div>
+
+                <p>A staging slot on the identity provider is used for non-production clusters so authentication flows can be tested without affecting production user credentials or audit logs. ShinyProxy's authorization model allows per-app access control: different user groups can access different apps, and unauthorized users see an access-denied page rather than having a pod started for them.</p>
+
+                <p>The most common first-day mistake: the redirect URI registered in the identity provider must exactly match what ShinyProxy sends, protocol, domain, path, trailing slash included. A mismatch produces an error at the IdP that doesn't mention ShinyProxy at all. I've seen this waste hours because the error message points nowhere useful.</p>
+
+                <h2 id="networking">Networking</h2>
+
+                <p>A static public IP is reserved in Azure and tied to your DNS record. If the cluster is ever rebuilt, the same IP reattaches and nothing breaks for users. Traffic flows from DNS through an Azure Load Balancer into ingress-nginx, which terminates TLS and forwards to ShinyProxy. The one configuration detail that matters most for Shiny: every layer must be configured to keep long-lived WebSocket connections open, not close them after a short idle period. Get that wrong and users see phantom disconnects with no obvious error. The Azure Load Balancer's default TCP idle timeout is 4 minutes, well under a typical Shiny session. You need to raise it on both sides: <code>service.beta.kubernetes.io/azure-load-balancer-tcp-idle-timeout</code> on the LoadBalancer Service (value in minutes), and <code>nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"</code> on the ingress. Raising only the nginx side doesn't prevent Azure from dropping the connection underneath it. Neither is mentioned prominently in the AKS getting-started documentation.</p>
+
+                <h2 id="observability">Observability</h2>
+
+                <p>Azure's Container Insights streams every pod's logs and lifecycle events into a Log Analytics Workspace. From there you can query pod restarts, session start/stop events, R-side errors, and authentication failures, and wire alerts to fire when something crosses a threshold. For a Shiny cluster this matters more than for typical web apps because the session lifecycle is stateful: you need to know when a pod was stopped unexpectedly, not just that an HTTP request failed.</p>
+
+                <h2 id="deploy-flow">The Deployment Flow End to End</h2>
+
+                <p>Putting it all together, from "developer merges a pull request" to "users see the new version":</p>
+
+                <div class="diagram-container">
+                    <div class="mermaid">
+flowchart TD
+    PR["Developer merges PR\nto main branch"] --> CI["CI pipeline triggers\nGitHub Actions"]
+    CI --> Build["Build Docker image\nwith R + app code"]
+    Build --> Test["Run automated tests"]
+    Test --> Pass{Tests pass?}
+    Pass -->|No| Fail["Build fails\ndeveloper notified"]
+    Pass -->|Yes| Push["Push image to ACR\nunder static tag"]
+    Push --> Done["CI complete\nNo further action needed"]
+
+    Done -.->|"Next time a user\nstarts a new session"| Pull["AKS pulls new image\nfrom ACR"]
+    Pull --> NewPod["New Shiny pod starts\nwith updated code"]
+
+    Note["Existing sessions\ncontinue on old image"]
+
+    style CI fill:#2088ff,color:#fff
+    style Push fill:#0078d4,color:#fff
+    style NewPod fill:#d4edda,color:#1a1a1a
+    style Fail fill:#f8d7da,color:#1a1a1a
+    style Note fill:#fff3cd,color:#1a1a1a
+                    </div>
+                </div>
+
+                <p>No manual deployment step. No scheduled maintenance window. No coordinated rollout. The new code simply becomes the image new sessions use, while existing sessions continue undisturbed.</p>
+
+                <h2 id="production-ready">What "Production-Ready" Actually Means</h2>
+
+                <p>After following this path (local rig validation, then Azure production deployment), "production-ready" means something specific:</p>
+
+                <table class="blog-table">
+                    <thead>
+                        <tr><th>Property</th><th>How it's achieved</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Session isolation</strong></td><td>One container per user, managed by ShinyProxy</td></tr>
+                        <tr><td><strong>No single point of failure</strong></td><td>Redis Sentinel HA; multiple ShinyProxy replicas; multi-node AKS pool</td></tr>
+                        <tr><td><strong>Zero-downtime deploys</strong></td><td><code>imagePullPolicy: Always</code> + static image tag; new sessions pick up new image</td></tr>
+                        <tr><td><strong>Secret management</strong></td><td>All credentials in Key Vault; never in manifests or images</td></tr>
+                        <tr><td><strong>Authenticated access</strong></td><td>OIDC integration; per-app authorization rules</td></tr>
+                        <tr><td><strong>TLS everywhere</strong></td><td>cert-manager + Let's Encrypt; auto-renewed</td></tr>
+                        <tr><td><strong>Observability</strong></td><td>Container Insights v2 → Log Analytics; alerts on critical conditions</td></tr>
+                        <tr><td><strong>Validated upgrades</strong></td><td>All changes proven on local rig before production</td></tr>
+                    </tbody>
+                </table>
+
+                <h2 id="closing">Closing Thoughts</h2>
+
+                <p>When I started this, the goal was straightforward: make a Shiny application serve more than a handful of users without falling over. What I didn't anticipate was how much of the work would be invisible: the timeout that silently drops sessions, the OIDC redirect URI that produces a useless error, the maxPods value that can't be changed without rebuilding the pool. None of those are in the getting-started guides.</p>
+
+                <p>One category of disconnect that drove a lot of this work turned out to be Azure Front Door not having session affinity enabled. Redis handles session state (which user maps to which container) but it doesn't control WebSocket connection routing. Without session affinity at the AFD layer, the WebSocket upgrade request could land on a different ShinyProxy instance than the one handling the active connection, breaking the upgrade handshake regardless of what Redis knows. Months of investigation, a config change to fix.</p>
+
+                <hr>
+
+                <p><strong>Questions or feedback?</strong> Connect with me on <a href="https://linkedin.com/in/sankhe" target="_blank" rel="noopener noreferrer">LinkedIn</a>.</p>
+
+                <p><strong>Further reading:</strong></p>
+                <ul>
+                    <li><a href="https://learn.microsoft.com/en-us/azure/aks/" target="_blank" rel="noopener noreferrer">Azure Kubernetes Service documentation</a></li>
+                    <li><a href="https://learn.microsoft.com/en-us/azure/key-vault/" target="_blank" rel="noopener noreferrer">Azure Key Vault documentation</a></li>
+                    <li><a href="https://shinyproxy.io" target="_blank" rel="noopener noreferrer">ShinyProxy documentation</a></li>
+                </ul>
+            </div>
+
+            <div class="blog-post-footer">
+                <a href="../../blog.html" class="blog-back-link">← Back to Blog</a>
+            </div>
+        </article>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Sumedh R. Sankhe. All rights reserved.</p>
+    </footer>
+
+    <div id="cookieConsent" class="cookie-consent" role="dialog" aria-live="polite" aria-label="Cookie consent">
+        <div class="cookie-consent-content">
+            <div class="cookie-consent-text">
+                <p>
+                    I use cookies and analytics to improve your experience and understand how you use this site.
+                    By accepting, you consent to the use of Google Analytics with IP anonymization.
+                    <a href="../../privacy.html">Learn more</a>
+                </p>
+            </div>
+            <div class="cookie-consent-buttons">
+                <button id="cookieAccept" class="cookie-btn cookie-btn-accept" aria-label="Accept cookies">Accept</button>
+                <button id="cookieDecline" class="cookie-btn cookie-btn-decline" aria-label="Decline cookies">Decline</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mermaid diagrams -->
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    </script>
+
+    <script src="../../script.js"></script>
+</body>
+</html>
