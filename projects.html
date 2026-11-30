@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Projects by Sumedh R. Sankhe - NULISA Analysis Software, MSstats, and bioinformatics tools">
+    <meta name="description" content="Projects by Sumedh R. Sankhe - NULISA Analysis Software, MSstats, bioinformatics tools, and the Interceptor 650 MFD embedded motorcycle instrument">
     <meta name="author" content="Sumedh R. Sankhe">
     <title>Projects | Sumedh R. Sankhe</title>
     <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
@@ -15,7 +15,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sumedhsankhe.github.io/projects.html">
     <meta property="og:title" content="Projects | Sumedh R. Sankhe">
-    <meta property="og:description" content="NULISA Analysis Software, MSstats, and other bioinformatics tools. R Shiny applications, Docker containerization, and proteomics data analysis projects.">
+    <meta property="og:description" content="NULISA Analysis Software, MSstats, and other bioinformatics tools. R Shiny applications, Docker containerization, and proteomics data analysis projects, plus the Interceptor 650 MFD embedded instrument.">
     <meta property="og:image" content="https://sumedhsankhe.github.io/assets/images/profile.png">
     <meta property="og:image:alt" content="Sumedh R. Sankhe - Bioinformatic Software Engineer">
     <meta property="og:image:width" content="686">
@@ -25,7 +25,7 @@
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Bioinformatics Projects by Sumedh R. Sankhe">
-    <meta name="twitter:description" content="Production-grade software for proteomics research including NULISA Analysis Software and MSstats tools.">
+    <meta name="twitter:description" content="Production-grade software for proteomics research including NULISA Analysis Software and MSstats tools, plus an independent ESP32-S3 motorcycle instrument.">
 
     <!-- Additional SEO -->
     <meta name="robots" content="index, follow">
@@ -117,7 +117,7 @@
         <!-- Page Header -->
         <section class="page-header">
             <h1>Projects</h1>
-            <p>Software tools for proteomics research and data analysis</p>
+            <p>Software tools for proteomics research and data analysis, plus independent embedded engineering</p>
         </section>
 
         <!-- Projects Container -->
@@ -202,6 +202,53 @@
                     <li>Built telemetry infrastructure tracking user interactions across all modules for data-driven product improvements</li>
                     <li>Built data validation and sanitization pipeline for covariate management and data integrity</li>
                 </ul>
+            </div>
+
+            <!-- Featured Independent Project: Interceptor 650 MFD -->
+            <div class="featured-project featured-project-independent">
+                <span class="featured-badge">Independent Engineering Project</span>
+
+                <div class="featured-project-split">
+                    <div>
+                        <div class="project-header">
+                            <h2>Interceptor 650 MFD</h2>
+                            <p class="project-subtitle">Embedded instrument for a Royal Enfield Interceptor 650</p>
+                        </div>
+
+                        <p class="project-description">
+                            An experimental auxiliary display that adds engine telemetry, phone-assisted navigation and crash-tolerant ride recording while keeping the factory instruments. A portable C++17 runtime drives a round ESP32-S3 AMOLED. The dashboard runs on the physical board with simulated data, and Wi-Fi and Bluetooth LE are qualified on the bench. Live read-only ECU telemetry is the next milestone.
+                        </p>
+
+                        <ul class="timeline-highlights">
+                            <li>Hardware verification with measured memory, flash and refresh budgets for each firmware image, including 620 full-panel refreshes in 619 s</li>
+                            <li>A deterministic desktop simulator and ride replay that share the firmware's domain code, with C++, Python and browser tests in CI</li>
+                            <li>Explicit data quality throughout: missing, stale and simulated values are labelled, never invented</li>
+                        </ul>
+                    </div>
+
+                    <figure class="featured-project-media">
+                        <img src="assets/images/projects/interceptor650-mfd.jpg" width="1200" height="630" loading="lazy"
+                             alt="Three round instrument faces showing simulated oil temperature, a right turn in 400 metres and roundabout guidance">
+                        <figcaption>Simulated renders from the project's display faces</figcaption>
+                    </figure>
+                </div>
+
+                <h3>Technology Stack</h3>
+                <div class="tech-tags">
+                    <span class="tech-tag">C++17</span>
+                    <span class="tech-tag">ESP32-S3</span>
+                    <span class="tech-tag">ESP-IDF</span>
+                    <span class="tech-tag">LVGL</span>
+                    <span class="tech-tag">Bluetooth LE</span>
+                    <span class="tech-tag">Python</span>
+                    <span class="tech-tag">Playwright</span>
+                    <span class="tech-tag">GitHub Actions</span>
+                </div>
+
+                <div class="mt-2 featured-project-actions">
+                    <a href="interceptor650-mfd/" class="btn btn-primary btn-small">Project Site</a>
+                    <a href="https://github.com/SumedhSankhe/interceptor650-mfd" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-small">GitHub</a>
+                </div>
             </div>
 
             <!-- Other Projects -->
