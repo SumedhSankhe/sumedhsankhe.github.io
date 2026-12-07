@@ -204,53 +204,6 @@
                 </ul>
             </div>
 
-            <!-- Featured Independent Project: Interceptor 650 MFD -->
-            <div class="featured-project featured-project-independent">
-                <span class="featured-badge">Independent Engineering Project</span>
-
-                <div class="featured-project-split">
-                    <div>
-                        <div class="project-header">
-                            <h2>Interceptor 650 MFD</h2>
-                            <p class="project-subtitle">Embedded instrument for a Royal Enfield Interceptor 650</p>
-                        </div>
-
-                        <p class="project-description">
-                            An experimental auxiliary display that adds engine telemetry, phone-assisted navigation and crash-tolerant ride recording while keeping the factory instruments. A portable C++17 runtime drives a round ESP32-S3 AMOLED. The dashboard runs on the physical board with simulated data, and Wi-Fi and Bluetooth LE are qualified on the bench. Live read-only ECU telemetry is the next milestone.
-                        </p>
-
-                        <ul class="timeline-highlights">
-                            <li>Hardware verification with measured memory, flash and refresh budgets for each firmware image, including 620 full-panel refreshes in 619 s</li>
-                            <li>A deterministic desktop simulator and ride replay that share the firmware's domain code, with C++, Python and browser tests in CI</li>
-                            <li>Explicit data quality throughout: missing, stale and simulated values are labelled, never invented</li>
-                        </ul>
-                    </div>
-
-                    <figure class="featured-project-media">
-                        <img src="assets/images/projects/interceptor650-mfd.jpg" width="1200" height="630" loading="lazy"
-                             alt="Three round instrument faces showing simulated oil temperature, a right turn in 400 metres and roundabout guidance">
-                        <figcaption>Simulated renders from the project's display faces</figcaption>
-                    </figure>
-                </div>
-
-                <h3>Technology Stack</h3>
-                <div class="tech-tags">
-                    <span class="tech-tag">C++17</span>
-                    <span class="tech-tag">ESP32-S3</span>
-                    <span class="tech-tag">ESP-IDF</span>
-                    <span class="tech-tag">LVGL</span>
-                    <span class="tech-tag">Bluetooth LE</span>
-                    <span class="tech-tag">Python</span>
-                    <span class="tech-tag">Playwright</span>
-                    <span class="tech-tag">GitHub Actions</span>
-                </div>
-
-                <div class="mt-2 featured-project-actions">
-                    <a href="interceptor650-mfd/" class="btn btn-primary btn-small">Project Site</a>
-                    <a href="https://github.com/SumedhSankhe/interceptor650-mfd" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-small">GitHub</a>
-                </div>
-            </div>
-
             <!-- Other Projects -->
             <h2 class="section-title">Other Projects</h2>
             <div class="project-grid">
@@ -258,6 +211,7 @@
                 <div class="project-card">
                     <div class="project-card-content">
                         <h3>NULISAseqR Package</h3>
+                        <img class="project-card-logo" src="assets/images/projects/nulisaseqr-logo.png" width="259" height="300" loading="lazy" alt="NULISAseqR hexagon logo">
                         <p>Core contributor to the NULISAseqR R package, developing essential functions for NULISA data analysis. Built multi-plate merging pipeline and ETL infrastructure, adding project-level analysis capabilities that didn't exist before.</p>
                         <div class="tech-tags">
                             <span class="tech-tag">R Package Development</span>
@@ -269,6 +223,26 @@
                         <div class="mt-2">
                             <a href="https://nulisaseqr.alamarbio.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="font-size: 0.875rem; padding: 0.5rem 1rem;">Documentation</a>
                             <a href="https://github.com/Alamar-Biosciences/NULISAseqR" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="font-size: 0.875rem; padding: 0.5rem 1rem; margin-left: 0.5rem;">GitHub</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="project-card project-card-media">
+                    <div class="project-card-content">
+                        <h3>Interceptor 650 MFD</h3>
+                        <img class="project-card-image" src="assets/images/projects/interceptor650-mfd.jpg" width="1200" height="630" loading="lazy"
+                             alt="Three round instrument faces from the project's renderers: engine telemetry tiles, a combined speed and navigation face, and a turn instruction">
+                        <p>Experimental auxiliary display for a Royal Enfield Interceptor 650, keeping the factory instruments. A portable C++17 runtime drives a round ESP32-S3 AMOLED showing engine telemetry, phone-assisted navigation and crash-tolerant ride recording.</p>
+                        <div class="tech-tags">
+                            <span class="tech-tag">C++17</span>
+                            <span class="tech-tag">ESP32-S3</span>
+                            <span class="tech-tag">ESP-IDF</span>
+                            <span class="tech-tag">LVGL</span>
+                            <span class="tech-tag">Bluetooth LE</span>
+                        </div>
+                        <div class="mt-2">
+                            <a href="interceptor650-mfd/" class="btn btn-secondary btn-small">Project Site</a>
+                            <a href="https://github.com/SumedhSankhe/interceptor650-mfd" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-small">GitHub</a>
                         </div>
                     </div>
                 </div>
